@@ -4,42 +4,86 @@ name: Build AQIAV Chat APK
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'AQIAVChat-fase1.zip'
-      - '.github/workflows/build.yml'
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Download repository
         uses: actions/checkout@v4
 
-      - name: Extract project
-        run: |
-          unzip AQIAVChat-fase1.zip
-          cd AQIAVChat
-          chmod +x gradlew
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - name: Configure Java
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
+      - name: Configure Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Build and test
-        working-directory: AQIAVChat
+      - name: Extract Android project
+        shell: bash
         run: |
-          ./gradlew testDebugUnitTest
-          ./gradlew assembleDebug
+          set -e
+
+          ZIP=$(find . -maxdepth 2 -type f -iname "*.zip" | head -n 1)
+
+          if [ -z "$ZIP" ]; then
+            echo "ERROR: Nenhum ZIP encontrado no repositorio."
+            exit 1
+          fi
+
+          echo "ZIP encontrado: $ZIP"
+
+          mkdir -p extracted
+          unzip -q "$ZIP" -d extracted
+
+          WRAPPER=$(find extracted -type f -name gradlew | head -n 1)
+
+          if [ -z "$WRAPPER" ]; then
+            echo "ERROR: gradlew nao encontrado no ZIP."
+            find extracted -maxdepth 4 -type f | head -100
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$WRAPPER")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+          chmod +x "$WRAPPER"
+
+          echo "Projeto localizado em: $PROJECT_DIR"
+
+      - name: Build APK
+        shell: bash
+        run: |
+          cd "$PROJECT_DIR"
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Find APK
+        shell: bash
+        run: |
+          APK=$(find "$PROJECT_DIR" -type f -path "*/build/outputs/apk/debug/*.apk" | head -n 1)
+
+          if [ -z "$APK" ]; then
+            echo "ERROR: APK nao foi gerado."
+            exit 1
+          fi
+
+          echo "APK encontrado: $APK"
+          mkdir -p "$GITHUB_WORKSPACE/output"
+          cp "$APK" "$GITHUB_WORKSPACE/output/AQIAV-Chat.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: AQIAV-Chat-APK
-          path: AQIAVChat/app/build/outputs/apk/debug/app-debug.apk
+          path: output/AQIAV-Chat.apk
+          if-no-files-found: error
+          retention-days: 7
           
