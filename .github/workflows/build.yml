@@ -1,0 +1,45 @@
+
+name: Build AQIAV Chat APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'AQIAVChat-fase1.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          unzip AQIAVChat-fase1.zip
+          cd AQIAVChat
+          chmod +x gradlew
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build and test
+        working-directory: AQIAVChat
+        run: |
+          ./gradlew testDebugUnitTest
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AQIAV-Chat-APK
+          path: AQIAVChat/app/build/outputs/apk/debug/app-debug.apk
+          
