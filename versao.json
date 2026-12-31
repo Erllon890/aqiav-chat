@@ -1,9 +1,9 @@
 {
- "versao": 43,
- "nome": "9.0",
- "nivel": "leve",
- "url": "https://github.com/Erllon890/aqiav-chat/releases/download/v9.0/AQIAVChat-v9.0.apk",
- "sha256": "ce20df2056771aa9b76d0b08d40d61bca4ed2e4b2e0cc69b1cf22bf16a446733",
- "novidades": "Lançamento oficial",
- "assinatura": "MEUCIHCn13S1XZSl3jV6ZxQ7NywZiz/cHk8vCV7Bv0I8XGQuAiEA00hVogxwCTm3jKQ3+cbO/3AW96ICeCneK0it2F5fDKM="
+ "versao": 62,
+ "nome": "10.9",
+ "nivel": "urgente",
+ "url": "https://github.com/Erllon890/aqiav-chat/releases/download/v10.9/AQIAVChat-v10.9.apk",
+ "sha256": "1242cdd5dffc7184ebe32a9d9280a563c1aa6b28650498d57fea521dfe379c3b",
+ "novidades": "- \"Guardando memória…\" aparece enquanto a IA lembra algo, e o [[mem]] não aparece mais.\n- Códigos da IA em caixa própria, com Copiar e Salvar arquivo.\n- Aviso para ligar o Wi-Fi antes de uma ligação.\n- Botão \"Ver mapas do mundo\" embaixo, ao lado do +.\n- Animação corrigida na tela de Conversas.\n- Discord e Instagram no Sobre nós.",
+ "assinatura": "MEQCICLgiWav3hLPtKx/FhXPmj5+opy0fUan1Tdqb9HelkQEAiANOTsB2azpyfZGqOuEi1P5rb9bz5TNKnJ756YC80GvHg=="
 }
